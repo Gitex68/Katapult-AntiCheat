@@ -24,7 +24,7 @@ public class KatapultConfig {
     private static final File TEXTURE_WHITELIST_FILE = new File(CONFIG_DIR, "allowed_textures_whitelist.json");
     private static final File TEXTURE_FOLDER = new File(CONFIG_DIR, "client_allow_texture");
 
-    public static boolean ALLOW_CUSTOM_RESOURCE_PACKS = true;
+    public static boolean ALLOW_CUSTOM_RESOURCE_PACKS = false; // Désactivé par défaut pour forcer la sécurité
     public static final Set<String> ALLOWED_TEXTURE_SHA256 = new HashSet<>();
 
     public static void loadConfig() {
@@ -33,7 +33,7 @@ public class KatapultConfig {
         if (!CONFIG_DIR.exists()) CONFIG_DIR.mkdirs();
         if (!TEXTURE_FOLDER.exists()) TEXTURE_FOLDER.mkdirs();
 
-        //Scan client_allow_texture/
+        // 1. Scan du dossier client_allow_texture/ et calcul SHA-256
         JsonArray texturesArray = new JsonArray();
         File[] textureFiles = TEXTURE_FOLDER.listFiles((dir, name) -> name.toLowerCase().endsWith(".zip"));
 
@@ -53,6 +53,7 @@ public class KatapultConfig {
 
         saveTextureWhitelistJson(texturesArray);
 
+        // 2. Gestion de katapult_config.json
         if (!CONFIG_FILE.exists()) {
             saveConfig();
         } else {
@@ -66,7 +67,7 @@ public class KatapultConfig {
             }
         }
 
-        System.out.println("\u001B[32m[Katapult] Whitelist Textures SHA-256 rechargée : " + getTexturePackCount() + " pack(s) autorisés. (Custom autorisés : " + ALLOW_CUSTOM_RESOURCE_PACKS + ")\u001B[0m");
+        System.out.println("\u001B[32m[Katapult] Initialisation Textures : " + getTexturePackCount() + " pack(s) autorisés. (Custom autorisés : " + ALLOW_CUSTOM_RESOURCE_PACKS + ")\u001B[0m");
     }
 
     public static void setAllowCustomResourcePacks(boolean allow) {

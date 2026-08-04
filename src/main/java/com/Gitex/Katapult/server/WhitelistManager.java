@@ -4,7 +4,6 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
-import net.neoforged.fml.loading.FMLPaths;
 
 import java.io.File;
 import java.io.FileWriter;
@@ -19,61 +18,54 @@ import java.util.Set;
 public class WhitelistManager {
 
     private static final File CONFIG_DIR = new File("config/Katapult");
-    private static final File CONFIG_FILE = new File(CONFIG_DIR, "allowed_mods_whitelist.json");
-    private static final File CLIENT_MODS_FOLDER = new File(CONFIG_DIR, "client_optional_mods");
+    private static final File MOD_WHITELIST_FILE = new File(CONFIG_DIR, "allowed_mods_whitelist.json");
+    private static final File OPTIONAL_MODS_FOLDER = new File(CONFIG_DIR, "client_optional_mods");
+    private static final File SERVER_MODS_FOLDER = new File("mods");
+
     public static final Set<String> ALLOWED_SHA256 = new HashSet<>();
 
     public static void generateAndLoadWhitelist() {
-        if (!CONFIG_DIR.exists()) {
-            CONFIG_DIR.mkdirs();
-        }
-
-        JsonObject rootJson = new JsonObject();
-        JsonArray modsArray = new JsonArray();
         ALLOWED_SHA256.clear();
 
-        // 1. Scan du dossier /mods/ du serveur
-        Path serverModsDir = FMLPaths.MODSDIR.get();
-        File[] serverJars = serverModsDir.toFile().listFiles((dir, name) -> name.toLowerCase().endsWith(".jar"));
+        if (!CONFIG_DIR.exists()) CONFIG_DIR.mkdirs();
+        if (!OPTIONAL_MODS_FOLDER.exists()) OPTIONAL_MODS_FOLDER.mkdirs();
 
-        if (serverJars != null) {
-            for (File jar : serverJars) {
-                String sha256 = getFileSha256(jar.toPath());
-                if (!sha256.equals("UNKNOWN") && ALLOWED_SHA256.add(sha256.toLowerCase())) {
-                    JsonObject modObj = new JsonObject();
-                    modObj.addProperty("file", jar.getName());
-                    modObj.addProperty("sha256", sha256);
-                    modsArray.add(modObj);
-                }
-            }
-        }
+        JsonArray modsArray = new JsonArray();
 
-        // 2. Scan du dossier /config/Katapult/client_optional_mods/
-        if (!CLIENT_MODS_FOLDER.exists()) {
-            CLIENT_MODS_FOLDER.mkdirs();
-        }
+        scanFolder(SERVER_MODS_FOLDER, "Server Mod", modsArray);
 
-        File[] optionalFiles = CLIENT_MODS_FOLDER.listFiles((dir, name) -> name.toLowerCase().endsWith(".jar"));
-        if (optionalFiles != null) {
-            for (File jar : optionalFiles) {
-                String sha256 = getFileSha256(jar.toPath());
-                if (!sha256.equals("UNKNOWN") && ALLOWED_SHA256.add(sha256.toLowerCase())) {
-                    JsonObject modObj = new JsonObject();
-                    modObj.addProperty("file", jar.getName() + " (Optionnel)");
-                    modObj.addProperty("sha256", sha256);
-                    modsArray.add(modObj);
-                }
-            }
-        }
+        scanFolder(OPTIONAL_MODS_FOLDER, "Optional Client Mod", modsArray);
 
-        rootJson.add("allowed_files", modsArray);
+        JsonObject rootJson = new JsonObject();
+        rootJson.add("allowed_mods", modsArray);
 
-        try (FileWriter writer = new FileWriter(CONFIG_FILE)) {
+        try (FileWriter writer = new FileWriter(MOD_WHITELIST_FILE)) {
             Gson gson = new GsonBuilder().setPrettyPrinting().create();
             gson.toJson(rootJson, writer);
-            System.out.println("\u001B[32m[Katapult] Whitelist Mods rechargée : " + ALLOWED_SHA256.size() + " fichiers .jar autorisés.\u001B[0m");
         } catch (Exception e) {
             e.printStackTrace();
+        }
+
+        System.out.println("\u001B[32m[Katapult] Whitelist Mods chargée : " + ALLOWED_SHA256.size() + " empreinte(s) SHA-256 autorisée(s).\u001B[0m");
+    }
+
+    private static void scanFolder(File folder, String type, JsonArray jsonArray) {
+        if (!folder.exists()) return;
+
+        File[] files = folder.listFiles((dir, name) -> name.toLowerCase().endsWith(".jar"));
+        if (files == null) return;
+
+        for (File file : files) {
+            String sha256 = getFileSha256(file.toPath());
+            if (!sha256.equals("UNKNOWN")) {
+                ALLOWED_SHA256.add(sha256.toLowerCase());
+
+                JsonObject modObj = new JsonObject();
+                modObj.addProperty("file", file.getName());
+                modObj.addProperty("type", type);
+                modObj.addProperty("sha256", sha256);
+                jsonArray.add(modObj);
+            }
         }
     }
 

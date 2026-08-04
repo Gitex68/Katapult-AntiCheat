@@ -13,6 +13,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.server.ServerStartingEvent;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import java.util.ArrayList;
@@ -30,6 +31,12 @@ public class ServerHandler {
     private static final String ANSI_GRAY = "\u001B[90m";
 
     private static final Map<UUID, String> PLAYER_PACKS = new ConcurrentHashMap<>();
+
+    @SubscribeEvent
+    public static void onServerStarting(ServerStartingEvent event) {
+        WhitelistManager.generateAndLoadWhitelist();
+        KatapultConfig.loadConfig();
+    }
 
     @SubscribeEvent
     public static void onPlayerLogout(PlayerEvent.PlayerLoggedOutEvent event) {
