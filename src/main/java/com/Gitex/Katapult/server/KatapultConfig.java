@@ -33,7 +33,7 @@ public class KatapultConfig {
         if (!CONFIG_DIR.exists()) CONFIG_DIR.mkdirs();
         if (!TEXTURE_FOLDER.exists()) TEXTURE_FOLDER.mkdirs();
 
-        // 1. Scan du dossier client_allow_texture/ et calcul SHA-256
+        // Scan dossier client_allow_texture/
         JsonArray texturesArray = new JsonArray();
         File[] textureFiles = TEXTURE_FOLDER.listFiles((dir, name) -> name.toLowerCase().endsWith(".zip"));
 
