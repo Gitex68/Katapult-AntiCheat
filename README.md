@@ -44,10 +44,24 @@ config/
 
 ---
 
+## Available Commands
+
+Katapult provides operator commands to manage the security system dynamically (requires permission level 4):
+
+`/reloadwhitelist`
+
+  - Reloads all mod/texture whitelists and configuration files on the fly.
+
+`/allowcustompacks <true/false>`
+
+  - Instantly allows (`true`) or blocks (`false`) custom resource packs across the server and re-checks all online players immediately.
+
+---
+
 ## Roadmap
 
 Upcoming features and planned updates for __Katapult__:
 
 - **Multi-Modloader Compatibility**: Expanding support to include Fabric, Forge, and Quilt.
 - **Extended Minecraft Versions**: Porting Katapult across multiple older and newer Minecraft versions.
-- **Language**: Adding native English language support alongside French for in-game disconnect messages, notifications, and console logs.
+- **Language**: More languages compatibility.
