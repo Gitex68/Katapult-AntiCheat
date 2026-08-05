@@ -1,25 +1,53 @@
+# Katapult - NeoForge AntiCheat System
 
-Installation information
-=======
+Katapult is a client/server AntiCheat mod built for Minecraft 1.21 to 1.21.3 (NeoForge). It enforces game integrity by performing cryptographic SHA-256 checksum validations on active client mod files (`.jar`) and resource packs (`.zip`).
 
-This template repository can be directly cloned to get you started with a new
-mod. Simply create a new repository cloned from this one, by following the
-instructions provided by [GitHub](https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-repository-from-a-template).
+This project was built using the `NeoForgeMDKs/MDK-1.21.1-ModDevGradle` template.
 
-Once you have your clone, simply open the repository in the IDE of your choice. The usual recommendation for an IDE is either IntelliJ IDEA or Eclipse.
+---
 
-If at any point you are missing libraries in your IDE, or you've run into problems you can
-run `gradlew --refresh-dependencies` to refresh the local cache. `gradlew clean` to reset everything 
-{this does not affect your code} and then start the process again.
+## Features
 
-Mapping Names:
-============
-By default, the MDK is configured to use the official mapping names from Mojang for methods and fields 
-in the Minecraft codebase. These names are covered by a specific license. All modders should be aware of this
-license. For the latest license text, refer to the mapping file itself, or the reference copy here:
-https://github.com/NeoForged/NeoForm/blob/main/Mojang.md
+- **Cryptographic Mod Verification (SHA-256)**
+  - Calculates SHA-256 hashes directly from physical `.jar` files on the client.
+  - Automatically generates a server-side whitelist based on installed server mods.
+  - Supports optional client-side mods via a dedicated configuration directory.
+  - Automatically disconnects clients loading unapproved or modified `.jar` files with clear feedback.
 
-Additional Resources: 
-==========
-Community Documentation: https://docs.neoforged.net/  
-NeoForged Discord: https://discord.neoforged.net/
+- **Resource Pack Monitoring & Control**
+  - Tracks active `.zip` resource packs loaded on the client side.
+  - Validates physical SHA-256 hashes to prevent file spoofing or renaming (e.g., hiding X-Ray packs under standard names).
+  - Performs real-time checks upon server join and resource reloads (`F3 + T` or menu changes).
+  - Offers toggles to allow or restrict custom client resource packs on the fly.
+
+- **Live Server Management & Commands**
+  - Hot-reloads configuration files without requiring a server restart.
+  - Instantly re-validates all connected players when whitelist settings or policies change.
+
+---
+
+## Configuration & Directory Structure
+
+To configure approved client modifications, simply drag and drop the authorized `.jar` (mods) and `.zip` (resource packs) files into their respective configuration folders. The mod will automatically compute their SHA-256 hashes on reload.
+
+Upon its initial launch, the mod generates the following directory structure inside `config/Katapult/`:
+
+```text
+config/
+└── Katapult/
+    ├── katapult_config.json              # Global mod configuration
+    ├── allowed_mods_whitelist.json       # Generated SHA-256 hash list for mods
+    ├── allowed_textures_whitelist.json   # Generated SHA-256 hash list for resource packs
+    ├── client_optional_mods/             # Drag & drop allowed optional client mods (.jar) here
+    └── client_allow_texture/             # Drag & drop allowed resource packs (.zip) here
+```
+
+---
+
+## Roadmap
+
+Upcoming features and planned updates for __Katapult__:
+
+- **Multi-Modloader Compatibility**: Expanding support to include Fabric, Forge, and Quilt.
+- **Extended Minecraft Versions**: Porting Katapult across multiple older and newer Minecraft versions.
+- **Language**: Adding native English language support alongside French for in-game disconnect messages, notifications, and console logs.
