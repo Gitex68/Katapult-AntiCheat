@@ -1,0 +1,24 @@
+{
+  "katapult.console.textures_init": "[Katapult] Textures Initialization: %s allowed pack(s). (Custom allowed: %s)",
+  "katapult.console.mods_init": "[Katapult] Mods Whitelist loaded: %s allowed SHA-256 footprint(s).",
+  "katapult.console.packs.none": "[Katapult] Resource Packs for %s : %sNo custom pack.%s",
+  "katapult.console.packs.list": "[Katapult] Resource Packs for %s (%s active) :",
+  "katapult.console.check_all": "[Katapult] Immediate check of all online players...",
+
+  "katapult.console.mod_rejected_log": "[Katapult] Connection refused for %s. Mod not allowed or modified: %s",
+  "katapult.console.pack_rejected_log": "[Katapult] Connection refused for %s. Texture pack not allowed or modified: %s",
+
+  "katapult.disconnect.mod_rejected": "§c[Katapult] Connection refused.\nThe following mod is not allowed or has been modified:\n§e%s",
+  "katapult.disconnect.pack_rejected": "§c[Katapult] Connection refused.\nThe following texture pack is not allowed or has been modified:\n§e%s",
+
+  "katapult.command.reload.success": "§a[Katapult] Whitelists successfully reloaded!\n§7└─ §e%s §7allowed mod(s)\n§7└─ §e%s §7allowed texture pack(s)",
+  "katapult.command.reload.success_plain": "[Katapult] Whitelists successfully reloaded! -> %s allowed mod(s), %s allowed texture pack(s)",
+
+  "katapult.command.custom_pack.success": "§a[Katapult] Custom Resource Packs: %s",
+  "katapult.command.custom_pack.success_plain": "[Katapult] Custom Resource Packs: %s",
+
+  "katapult.status.allowed": "§aALLOWED",
+  "katapult.status.disabled": "§cDISABLED (Whitelist required)",
+  "katapult.status.allowed_plain": "ALLOWED",
+  "katapult.status.disabled_plain": "DISABLED"
+}

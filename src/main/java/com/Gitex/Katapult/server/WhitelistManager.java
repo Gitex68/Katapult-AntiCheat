@@ -4,6 +4,8 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
+import com.mojang.logging.LogUtils;
+import org.slf4j.Logger;
 
 import java.io.File;
 import java.io.FileWriter;
@@ -16,6 +18,8 @@ import java.util.HashSet;
 import java.util.Set;
 
 public class WhitelistManager {
+
+    private static final Logger LOGGER = LogUtils.getLogger();
 
     private static final File CONFIG_DIR = new File("config/Katapult");
     private static final File MOD_WHITELIST_FILE = new File(CONFIG_DIR, "allowed_mods_whitelist.json");
@@ -33,7 +37,6 @@ public class WhitelistManager {
         JsonArray modsArray = new JsonArray();
 
         scanFolder(SERVER_MODS_FOLDER, "Server Mod", modsArray);
-
         scanFolder(OPTIONAL_MODS_FOLDER, "Optional Client Mod", modsArray);
 
         JsonObject rootJson = new JsonObject();
@@ -46,12 +49,11 @@ public class WhitelistManager {
             e.printStackTrace();
         }
 
-        System.out.println("\u001B[32m[Katapult] Whitelist Mods chargée : " + ALLOWED_SHA256.size() + " empreinte(s) SHA-256 autorisée(s).\u001B[0m");
+        LOGGER.info("\u001B[32m{}\u001B[0m", KatapultConfig.getConsoleMsg("katapult.console.mods_init", ALLOWED_SHA256.size()));
     }
 
     private static void scanFolder(File folder, String type, JsonArray jsonArray) {
         if (!folder.exists()) return;
-
         File[] files = folder.listFiles((dir, name) -> name.toLowerCase().endsWith(".jar"));
         if (files == null) return;
 
@@ -59,7 +61,6 @@ public class WhitelistManager {
             String sha256 = getFileSha256(file.toPath());
             if (!sha256.equals("UNKNOWN")) {
                 ALLOWED_SHA256.add(sha256.toLowerCase());
-
                 JsonObject modObj = new JsonObject();
                 modObj.addProperty("file", file.getName());
                 modObj.addProperty("type", type);

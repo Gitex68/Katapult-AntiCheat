@@ -4,6 +4,7 @@ import com.Gitex.Katapult.network.ModCheckPayload;
 import com.Gitex.Katapult.network.ResourcePackPayload;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.BoolArgumentType;
+import com.mojang.logging.LogUtils;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
@@ -15,6 +16,7 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerStartingEvent;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
+import org.slf4j.Logger;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -25,6 +27,8 @@ import java.util.concurrent.ConcurrentHashMap;
 @EventBusSubscriber(modid = "katapult")
 public class ServerHandler {
 
+    private static final Logger LOGGER = LogUtils.getLogger();
+
     private static final String ANSI_RESET = "\u001B[0m";
     private static final String ANSI_CYAN = "\u001B[1;36m";
     private static final String ANSI_YELLOW = "\u001B[33m";
@@ -34,8 +38,8 @@ public class ServerHandler {
 
     @SubscribeEvent
     public static void onServerStarting(ServerStartingEvent event) {
-        WhitelistManager.generateAndLoadWhitelist();
         KatapultConfig.loadConfig();
+        WhitelistManager.generateAndLoadWhitelist();
     }
 
     @SubscribeEvent
@@ -60,10 +64,13 @@ public class ServerHandler {
 
                     if (!WhitelistManager.ALLOWED_SHA256.contains(clientSha256)) {
                         String cleanModName = formatModName(fileName);
+                        String playerName = player.getScoreboardName();
 
-                        player.connection.disconnect(
-                                Component.literal("§c[Katapult] Connexion refusée.\nLe mod suivant n'est pas autorisé ou a été modifié :\n§e" + cleanModName)
-                        );
+                        // CORRECTION CONSOLE : Log propre via KatapultConfig (respecte console_language)
+                        LOGGER.warn(KatapultConfig.getConsoleMsg("katapult.console.mod_rejected_log", playerName, cleanModName));
+
+                        // Le joueur reçoit toujours son message traduit selon sa propre langue de client
+                        player.connection.disconnect(Component.translatable("katapult.disconnect.mod_rejected", cleanModName));
                         return;
                     }
                 }
@@ -99,24 +106,26 @@ public class ServerHandler {
                     boolean isWhitelisted = KatapultConfig.ALLOWED_TEXTURE_SHA256.contains(sha256);
 
                     if (!isWhitelisted) {
-                        player.connection.disconnect(
-                                Component.literal("§c[Katapult] Connexion refusée.\nLe pack de textures suivant n'est pas autorisé ou a été modifié :\n§e" + cleanName)
-                        );
+                        String playerName = player.getScoreboardName();
+
+                        // CORRECTION CONSOLE : Log propre via KatapultConfig
+                        LOGGER.warn(KatapultConfig.getConsoleMsg("katapult.console.pack_rejected_log", playerName, cleanName));
+
+                        player.connection.disconnect(Component.translatable("katapult.disconnect.pack_rejected", cleanName));
                         return false;
                     }
                 }
-
                 customPacks.add(cleanName);
             }
         }
 
         String playerName = player.getScoreboardName();
         if (customPacks.isEmpty()) {
-            System.out.println("[Katapult] Resource Packs de " + ANSI_CYAN + playerName + ANSI_RESET + " : " + ANSI_GRAY + "Aucun pack personnalisé." + ANSI_RESET);
+            LOGGER.info(KatapultConfig.getConsoleMsg("katapult.console.packs.none", ANSI_CYAN + playerName + ANSI_RESET, ANSI_GRAY, ANSI_RESET));
         } else {
-            System.out.println("[Katapult] Resource Packs de " + ANSI_CYAN + playerName + ANSI_RESET + " (" + customPacks.size() + " actif(s)) :");
+            LOGGER.info(KatapultConfig.getConsoleMsg("katapult.console.packs.list", ANSI_CYAN + playerName + ANSI_RESET, customPacks.size()));
             for (String pack : customPacks) {
-                System.out.println("  └─ " + ANSI_YELLOW + pack + ANSI_RESET);
+                LOGGER.info("  └─ " + ANSI_YELLOW + pack + ANSI_RESET);
             }
         }
         return true;
@@ -124,7 +133,8 @@ public class ServerHandler {
 
     public static void checkAllOnlinePlayers(MinecraftServer server) {
         if (server == null) return;
-        System.out.println("[Katapult] Vérification immédiate de tous les joueurs en ligne...");
+
+        LOGGER.info(KatapultConfig.getConsoleMsg("katapult.console.check_all"));
 
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             String rawPacks = PLAYER_PACKS.getOrDefault(player.getUUID(), "");
@@ -136,12 +146,10 @@ public class ServerHandler {
 
     private static String formatModName(String fileName) {
         if (fileName == null || fileName.isEmpty()) return "Inconnu";
-
         String name = fileName.replaceAll("(?i)\\.jar$", "");
         name = name.replaceAll("(?i)[-_](neoforge|forge|fabric|quilt).*", "");
         name = name.replaceAll("[-_](v?\\d+).*", "");
         name = name.replaceAll("\\+.*", "");
-
         return name.trim();
     }
 
@@ -159,10 +167,9 @@ public class ServerHandler {
                             int totalMods = WhitelistManager.ALLOWED_SHA256.size();
                             int totalTextures = KatapultConfig.getTexturePackCount();
 
+                            // CORRECTION COMMANDES : Utilise KatapultConfig pour forcer la langue de la console/commandes
                             context.getSource().sendSuccess(
-                                    () -> Component.literal("§a[Katapult] Whitelists rechargées avec succès !\n" +
-                                            "§7└─ §e" + totalMods + " §7mod(s) autorisés\n" +
-                                            "§7└─ §e" + totalTextures + " §7pack(s) de texture autorisés"),
+                                    () -> Component.literal(KatapultConfig.getConsoleMsg("katapult.command.reload.success_plain", totalMods, totalTextures)),
                                     true
                             );
                             return 1;
@@ -178,9 +185,12 @@ public class ServerHandler {
 
                                     KatapultConfig.setAllowCustomResourcePacks(allow);
 
-                                    String statusMessage = allow ? "§aAUTORISÉS" : "§cDÉSACTIVÉS (Whitelist requise)";
+                                    String statusText = allow
+                                            ? KatapultConfig.getConsoleMsg("katapult.status.allowed_plain")
+                                            : KatapultConfig.getConsoleMsg("katapult.status.disabled_plain");
+
                                     context.getSource().sendSuccess(
-                                            () -> Component.literal("§a[Katapult] Resource Packs custom : " + statusMessage),
+                                            () -> Component.literal(KatapultConfig.getConsoleMsg("katapult.command.custom_pack.success_plain", statusText)),
                                             true
                                     );
 
