@@ -65,3 +65,13 @@ Upcoming features and planned updates for __Katapult__:
 - **Multi-Modloader Compatibility**: Expanding support to include Fabric, Forge, and Quilt.
 - **Extended Minecraft Versions**: Porting Katapult across multiple older and newer Minecraft versions.
 - **Language**: More languages compatibility.
+
+---
+
+## 📥 Download
+
+Get the latest compiled JAR file directly from the release link:
+
+* **Direct Download:** [katapult-1.2.4.jar](https://github.com/Gitex68/Katapult-AntiCheat/releases/download/mod/katapult-1.2.4.jar)
+
+> **Note:** For all previous versions and full release notes, check the [Releases](https://github.com/Gitex68/Katapult-AntiCheat/releases) page.
